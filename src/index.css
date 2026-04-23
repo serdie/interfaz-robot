@@ -1,0 +1,144 @@
+@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;600&family=Orbitron:wght@500;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  background: #05080d;
+  color: #c8e6ff;
+  font-family: 'Rajdhani', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #0a1220;
+}
+::-webkit-scrollbar-thumb {
+  background: #1e3a5f;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #2d5180;
+}
+
+@layer components {
+  .hud-panel {
+    @apply bg-hud-panel/90 border border-hud-border rounded-md shadow-hud backdrop-blur-sm;
+  }
+  .hud-panel-header {
+    @apply flex items-center justify-between px-3 py-2 border-b border-hud-border/60 text-xs uppercase tracking-[0.2em] text-hud-accent font-display;
+  }
+  .hud-btn {
+    @apply px-3 py-1.5 text-xs uppercase tracking-widest font-display border border-hud-border text-hud-text
+      hover:border-hud-accent hover:text-hud-accent hover:shadow-glow transition-all rounded-sm
+      disabled:opacity-40 disabled:cursor-not-allowed;
+  }
+  .hud-btn-primary {
+    @apply hud-btn border-hud-accent text-hud-accent bg-hud-accent/5;
+  }
+  .hud-btn-danger {
+    @apply hud-btn border-hud-danger/60 text-hud-danger hover:border-hud-danger hover:text-hud-danger;
+  }
+  .hud-chip {
+    @apply inline-flex items-center gap-1.5 px-2 py-0.5 text-[10px] uppercase tracking-widest font-mono
+      border border-hud-border rounded-sm text-hud-mute;
+  }
+  .hud-chip-active {
+    @apply border-hud-accent text-hud-accent bg-hud-accent/10;
+  }
+  .hud-label {
+    @apply text-[10px] uppercase tracking-[0.25em] text-hud-mute font-display;
+  }
+  .hud-value {
+    @apply font-mono text-sm text-hud-text;
+  }
+  .hud-input {
+    @apply bg-hud-bg border border-hud-border rounded-sm px-2 py-1 text-sm font-mono text-hud-text
+      focus:outline-none focus:border-hud-accent focus:shadow-glow;
+  }
+}
+
+.corner-tl,
+.corner-tr,
+.corner-bl,
+.corner-br {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-color: #00e5ff;
+}
+.corner-tl {
+  top: -1px;
+  left: -1px;
+  border-top: 1px solid;
+  border-left: 1px solid;
+}
+.corner-tr {
+  top: -1px;
+  right: -1px;
+  border-top: 1px solid;
+  border-right: 1px solid;
+}
+.corner-bl {
+  bottom: -1px;
+  left: -1px;
+  border-bottom: 1px solid;
+  border-left: 1px solid;
+}
+.corner-br {
+  bottom: -1px;
+  right: -1px;
+  border-bottom: 1px solid;
+  border-right: 1px solid;
+}
+
+input[type='range'].hud-range {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  width: 100%;
+  height: 18px;
+}
+input[type='range'].hud-range::-webkit-slider-runnable-track {
+  height: 2px;
+  background: linear-gradient(90deg, #00e5ff, #1e3a5f);
+}
+input[type='range'].hud-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  margin-top: -5px;
+  background: #00e5ff;
+  border: 1px solid #c8e6ff;
+  box-shadow: 0 0 10px rgba(0, 229, 255, 0.8);
+  border-radius: 2px;
+  cursor: pointer;
+}
+input[type='range'].hud-range::-moz-range-track {
+  height: 2px;
+  background: #1e3a5f;
+}
+input[type='range'].hud-range::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  background: #00e5ff;
+  border: 1px solid #c8e6ff;
+  box-shadow: 0 0 10px rgba(0, 229, 255, 0.8);
+  border-radius: 2px;
+  cursor: pointer;
+}
