@@ -2,7 +2,28 @@ import { useEffect, useRef, useState } from 'react';
 import { Panel } from './Panel';
 import { useRobot } from '../store/robot';
 import { detectFaces, motionHeatmap, syntheticDetections } from '../lib/vision';
-import { Camera, CameraOff, Scan } from 'lucide-react';
+import { Camera, CameraOff, Eye, Moon, Scan, Sun } from 'lucide-react';
+import clsx from 'clsx';
+
+type VisionMode = 'normal' | 'clear' | 'night';
+
+const MODES: { id: VisionMode; label: string; filter: string; badge: string; icon: typeof Eye }[] = [
+  { id: 'normal', label: 'Normal', filter: 'none', badge: 'RGB · STANDARD', icon: Eye },
+  {
+    id: 'clear',
+    label: 'Clara',
+    filter: 'brightness(1.35) contrast(1.25) saturate(1.1) drop-shadow(0 0 0 transparent)',
+    badge: 'LOW-LIGHT BOOST',
+    icon: Sun,
+  },
+  {
+    id: 'night',
+    label: 'Nocturna',
+    filter: 'brightness(1.6) contrast(1.4) saturate(0.15) sepia(0.5) hue-rotate(70deg)',
+    badge: 'NIGHT VISION',
+    icon: Moon,
+  },
+];
 
 export function VisionPanel() {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -12,6 +33,7 @@ export function VisionPanel() {
   const [active, setActive] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [facing, setFacing] = useState<'user' | 'environment'>('user');
+  const [mode, setMode] = useState<VisionMode>('normal');
   const setSensor = useRobot((s) => s.setSensor);
   const objects = useRobot((s) => s.sensors.objects);
   const faces = useRobot((s) => s.sensors.faces);
@@ -96,12 +118,33 @@ export function VisionPanel() {
     return () => cancelAnimationFrame(raf);
   }, [active, setSensor]);
 
+  const currentMode = MODES.find((m) => m.id === mode)!;
+
+  const cycleMode = () => {
+    const i = MODES.findIndex((m) => m.id === mode);
+    const next = MODES[(i + 1) % MODES.length];
+    setMode(next.id);
+    log('info', 'VISION', `Modo visión: ${next.label}`);
+  };
+
   return (
     <Panel
       title="Visión computacional"
-      subtitle={active ? `detectando ${objects.length} objetos · ${faces} caras` : 'cámara inactiva'}
+      subtitle={
+        active
+          ? `detectando ${objects.length} objetos · ${faces} caras · ${currentMode.label.toLowerCase()}`
+          : 'cámara inactiva'
+      }
       right={
         <>
+          <button
+            className="hud-btn"
+            onClick={cycleMode}
+            title="Cambiar modo de visión"
+          >
+            <currentMode.icon size={12} className="inline mr-1" />
+            {currentMode.label}
+          </button>
           <button
             className="hud-btn"
             onClick={() => {
@@ -135,7 +178,35 @@ export function VisionPanel() {
       bodyClass="p-0 bg-black relative"
     >
       <div className="relative w-full h-full min-h-[220px] flex items-center justify-center">
-        <video ref={videoRef} playsInline muted className="w-full h-full object-cover" />
+        <video
+          ref={videoRef}
+          playsInline
+          muted
+          className="w-full h-full object-cover"
+          style={{ filter: currentMode.filter }}
+        />
+        {/* night vision scanline overlay */}
+        {active && mode === 'night' && (
+          <div
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              backgroundImage:
+                'repeating-linear-gradient(0deg, rgba(0,255,157,0.07) 0px, rgba(0,255,157,0.07) 1px, transparent 1px, transparent 3px)',
+              mixBlendMode: 'screen',
+            }}
+          />
+        )}
+        {/* clear vision sharpening overlay (subtle cyan tint + grid) */}
+        {active && mode === 'clear' && (
+          <div
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              background:
+                'radial-gradient(circle at center, rgba(0,229,255,0.05), transparent 70%)',
+              mixBlendMode: 'screen',
+            }}
+          />
+        )}
         <canvas ref={canvasRef} className="hidden" />
         <canvas ref={overlayRef} className="absolute inset-0 w-full h-full pointer-events-none" />
         {!active && (
@@ -158,8 +229,18 @@ export function VisionPanel() {
             <div className="absolute top-2 left-2 text-[10px] font-mono text-hud-accent2 tracking-widest pointer-events-none">
               REC ● <span className="text-hud-text">{new Date().toLocaleTimeString()}</span>
             </div>
-            <div className="absolute top-2 right-2 text-[10px] font-mono text-hud-accent tracking-widest pointer-events-none">
-              LIVE · {facing.toUpperCase()}
+            <div className="absolute top-2 right-2 text-[10px] font-mono text-hud-accent tracking-widest pointer-events-none flex flex-col items-end gap-0.5">
+              <span>LIVE · {facing.toUpperCase()}</span>
+              <span
+                className={clsx(
+                  'border px-1 rounded-sm',
+                  mode === 'normal' && 'border-hud-accent/50 text-hud-accent',
+                  mode === 'clear' && 'border-hud-warn/60 text-hud-warn',
+                  mode === 'night' && 'border-hud-accent2/60 text-hud-accent2',
+                )}
+              >
+                {currentMode.badge}
+              </span>
             </div>
             <div className="absolute inset-1/2 w-24 h-24 -translate-x-1/2 -translate-y-1/2 pointer-events-none">
               <div className="absolute top-0 left-1/2 w-px h-4 bg-hud-accent" />
